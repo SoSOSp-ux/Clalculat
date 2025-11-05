@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الخصم والعمولة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .dark .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-card {
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(93, 92, 222, 0.2), 0 4px 6px -2px rgba(93, 92, 222, 0.1);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .7;
+            }
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-[#181818] min-h-screen transition-colors duration-300">
+
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="inline-block p-4 bg-gradient-to-br from-primary to-purple-600 rounded-2xl mb-4">
+                <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white mb-2">
+                حاسبة الخصم والعمولة
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400">
+                احسب الخصم والعمولة على أي مبلغ بسهولة
+            </p>
+        </div>
+
+        <!-- Calculator Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl card-shadow p-6 md:p-8 mb-6">
+            <div class="mb-6">
+                <label for="amount" class="block text-lg font-semibold text-gray-700 dark:text-gray-200 mb-3">
+                    أدخل المبلغ
+                </label>
+                <div class="relative">
+                    <input
+                        type="number"
+                        id="amount"
+                        placeholder="0.00"
+                        class="w-full px-4 py-4 text-base md:text-lg bg-gray-50 dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:border-primary focus:ring-4 focus:ring-primary focus:ring-opacity-20 outline-none transition-all text-gray-800 dark:text-white placeholder-gray-400"
+                        step="0.01"
+                        min="0"
+                    >
+                    <div class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 font-semibold">
+                        ريال
+                    </div>
+                </div>
+                <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span>كل 1000 ريال = 150 خصم + 25 عمولة</span>
+                    </div>
+                </div>
+            </div>
+
+            <button
+                onclick="calculate()"
+                class="w-full bg-gradient-to-r from-primary to-purple-600 hover:from-purple-600 hover:to-primary text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-lg text-lg"
+            >
+                احسب النتائج
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="hidden">
+            <!-- Main Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="result-card bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-5 card-shadow">
+                    <div class="flex items-center justify-between text-white">
+                        <div>
+                            <p class="text-sm opacity-90 mb-1">قيمة الخصم</p>
+                            <p class="text-2xl md:text-3xl font-bold" id="discountValue">0</p>
+                        </div>
+                        <div class="bg-white bg-opacity-20 p-3 rounded-lg">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-card bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-5 card-shadow">
+                    <div class="flex items-center justify-between text-white">
+                        <div>
+                            <p class="text-sm opacity-90 mb-1">قيمة العمولة</p>
+                            <p class="text-2xl md:text-3xl font-bold" id="commissionValue">0</p>
+                        </div>
+                        <div class="bg-white bg-opacity-20 p-3 rounded-lg">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Results -->
+            <div class="space-y-4">
+                <div class="result-card bg-white dark:bg-gray-800 rounded-xl p-5 card-shadow border-r-4 border-green-500">
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">المتبقي بعد الخصم</p>
+                            <p class="text-xl md:text-2xl font-bold text-gray-800 dark:text-white" id="afterDiscount">0</p>
+                        </div>
+                        <div class="text-green-500 text-2xl font-bold">
+                            ريال
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-card bg-white dark:bg-gray-800 rounded-xl p-5 card-shadow border-r-4 border-blue-500">
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1">
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">المتبقي بعد العمولة</p>
+                            <p class="text-xl md:text-2xl font-bold text-gray-800 dark:text-white" id="afterCommission">0</p>
+                        </div>
+                        <div class="text-blue-500 text-2xl font-bold">
+                            ريال
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-card bg-gradient-to-br from-primary to-purple-600 rounded-xl p-6 card-shadow">
+                    <div class="text-center text-white">
+                        <p class="text-sm opacity-90 mb-2">المتبقي بعد الخصم والعمولة معاً</p>
+                        <p class="text-3xl md:text-4xl font-bold mb-1" id="finalAmount">0</p>
+                        <p class="text-sm opacity-75">ريال</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="mt-6 bg-gray-50 dark:bg-gray-800 rounded-xl p-5 card-shadow">
+                <h3 class="font-bold text-gray-800 dark:text-white mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path>
+                        <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path>
+                    </svg>
+                    ملخص العملية
+                </h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                        <span>المبلغ الأصلي:</span>
+                        <span class="font-semibold" id="originalAmount">0 ريال</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                        <span>إجمالي الخصومات:</span>
+                        <span class="font-semibold text-red-500" id="totalDeductions">0 ريال</span>
+                    </div>
+                    <div class="h-px bg-gray-300 dark:bg-gray-600 my-2"></div>
+                    <div class="flex justify-between text-gray-800 dark:text-white font-bold">
+                        <span>الصافي:</span>
+                        <span class="text-primary" id="netAmount">0 ريال</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Format number with thousands separator
+        function formatNumber(num) {
+            return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function calculate() {
+            const amountInput = document.getElementById('amount');
+            const amount = parseFloat(amountInput.value);
+
+            if (!amount || amount <= 0) {
+                // Create custom alert dialog
+                showAlert('الرجاء إدخال مبلغ صحيح');
+                return;
+            }
+
+            // Calculations
+            const discount = (amount / 1000) * 150;
+            const commission = (amount / 1000) * 25;
+            const afterDiscount = amount - discount;
+            const afterCommission = amount - commission;
+            const finalAmount = amount - (discount + commission);
+            const totalDeductions = discount + commission;
+
+            // Display results
+            document.getElementById('discountValue').textContent = formatNumber(discount) + ' ريال';
+            document.getElementById('commissionValue').textContent = formatNumber(commission) + ' ريال';
+            document.getElementById('afterDiscount').textContent = formatNumber(afterDiscount);
+            document.getElementById('afterCommission').textContent = formatNumber(afterCommission);
+            document.getElementById('finalAmount').textContent = formatNumber(finalAmount);
+            document.getElementById('originalAmount').textContent = formatNumber(amount) + ' ريال';
+            document.getElementById('totalDeductions').textContent = formatNumber(totalDeductions) + ' ريال';
+            document.getElementById('netAmount').textContent = formatNumber(finalAmount) + ' ريال';
+
+            // Show results with animation
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.classList.add('fade-in');
+
+            // Scroll to results on mobile
+            setTimeout(() => {
+                resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        // Custom alert function
+        function showAlert(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4';
+            alertDiv.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-sm w-full mx-4 card-shadow fade-in">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="bg-red-100 dark:bg-red-900 p-2 rounded-full">
+                            <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-800 dark:text-white">تنبيه</h3>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 mb-6">${message}</p>
+                    <button onclick="this.closest('.fixed').remove()" class="w-full bg-gradient-to-r from-primary to-purple-600 text-white font-bold py-3 px-6 rounded-xl hover:opacity-90 transition-opacity">
+                        حسناً
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(alertDiv);
+
+            // Close on background click
+            alertDiv.addEventListener('click', (e) => {
+                if (e.target === alertDiv) {
+                    alertDiv.remove();
+                }
+            });
+        }
+
+        // Allow Enter key to calculate
+        document.getElementById('amount').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculate();
+            }
+        });
+
+        // Auto-focus on input when page loads
+        window.addEventListener('load', function() {
+            document.getElementById('amount').focus();
+        });
+    </script>
+</body>
+</html>
